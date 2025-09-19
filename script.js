@@ -94,6 +94,10 @@
 
     // Application path (breadcrumb) to current node
     let currentPath = []; // array of keys/indexes
+    // Always point to root by default
+    setTimeout(() => {
+        currentPath = [];
+    }, 0);
 
     function atPath(obj, path) {
         return path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -186,8 +190,8 @@
                 }, () => removeKey(k));
                 el.fields.appendChild(row);
             } else {
-                const row = fieldRow(k, String(v), typeof v, (nextVal, nextType) => {
-                    applyEdit(k, nextVal, nextType);
+                const row = fieldRow(k, String(v), typeof v, (nextVal, nextType, nextKey) => {
+                    applyEdit(k, nextVal, nextType, nextKey);
                 }, true, () => removeKey(k));
                 el.fields.appendChild(row);
             }
@@ -239,20 +243,23 @@
         return row;
     }
 
-    function applyEdit(key, valueStr, type) {
+    function applyEdit(origKey, valueStr, type, newKeyOpt) {
         const root = State.get();
         const parent = atPath(root, currentPath);
-        let value = coerce(valueStr, type);
-        const next = structuredClone(root);
-        next[currentPath.join('.') ? currentPath.join('.') : '']; // noop for clarity
+        const value = coerce(valueStr, type);
+        const newKey = sanitizeKey(newKeyOpt ?? origKey);
+
         if (Array.isArray(parent)) {
-            // arrays edit by index key
-            parent[Number(key)] = value;
-            State.set(root);
+            // arrays: edit by index only (no key rename concept)
+            parent[Number(origKey)] = value;
         } else {
-            parent[key] = value;
-            State.set(root);
+            // objects: allow renaming
+            if (newKey !== String(origKey)) {
+                delete parent[origKey];
+            }
+            parent[newKey] = value;
         }
+        State.set(root);
         validate();
         syncRaw();
         renderTree();
@@ -297,7 +304,7 @@
 
     function addField() {
         const root = State.get();
-        const target = atPath(root, currentPath);
+        const target = atPath(root, currentPath) || root; // fallback to root
         if (Array.isArray(target)) {
             target.push("");
         } else if (target && typeof target === 'object') {
@@ -315,7 +322,7 @@
 
     function addList() {
         const root = State.get();
-        const target = atPath(root, currentPath);
+        const target = atPath(root, currentPath) || root; // fallback to root
         if (target && typeof target === 'object' && !Array.isArray(target)) {
             const name = suggestName(target, 'list');
             target[name] = [];
@@ -328,7 +335,7 @@
 
     function addObject() {
         const root = State.get();
-        const target = atPath(root, currentPath);
+        const target = atPath(root, currentPath) || root; // fallback to root
         if (target && typeof target === 'object' && !Array.isArray(target)) {
             const name = suggestName(target, 'section');
             target[name] = {};
@@ -495,6 +502,13 @@
 
     function escapeAttr(s) {
         return escapeHtml(s).replace(/\n/g, '&#10;');
+    }
+
+    function sanitizeKey(key) {
+        return String(key ?? '')
+            .replace(/["']/g, '') // strip quotes
+            .replace(/\s+/g, '_') // spaces → underscores
+            .trim();
     }
 
     /** Boot */
