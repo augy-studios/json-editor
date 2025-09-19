@@ -1,9 +1,9 @@
 {
-    "name": "Template by UwU Apps",
-    "short_name": "UwU Template",
-    "description": "A simple template app; view live template at a glance!",
+    "name": "JSON Editor by UwU Apps",
+    "short_name": "UwU JSON Editor",
+    "description": "Your JSON Text Editor; even for those who can't code!",
     "icons": [{
-        "src": "templateicon1.png",
+        "src": "jsonediticon1.png",
         "type": "image/png",
         "sizes": "512x512"
     }],
