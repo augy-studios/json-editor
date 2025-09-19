@@ -45,7 +45,95 @@
 </head>
 
 <body>
-    JSON Editor
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-dot" aria-hidden="true"></div>
+            <h1>Friendly JSON Editor</h1>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn ghost" id="btn-new" title="Start a brand new JSON">New</button>
+            <label class="btn" for="file-input" title="Open a JSON file from your device">Open JSON<input
+                    id="file-input" type="file" accept="application/json,.json" hidden></label>
+            <button class="btn" id="btn-save" title="Download your JSON as a file">Save</button>
+            <button class="btn ghost" id="btn-reset" title="Reset to last saved or example">Reset</button>
+        </div>
+    </header>
+
+    <main class="app">
+        <aside class="sidebar" aria-label="Document outline">
+            <div class="panel-title">Sections</div>
+            <div id="tree" class="tree" role="tree"></div>
+            <div class="sidebar-actions">
+                <button class="btn full" id="btn-add-root">+ Add section</button>
+            </div>
+            <div class="tip">
+                Tip: Click a section to edit it on the right. Use “+ Add” to add fields.
+            </div>
+        </aside>
+
+        <section class="editor" aria-label="Editor">
+            <div class="tabs">
+                <button class="tab active" data-tab="simple">Simple</button>
+                <button class="tab" data-tab="advanced">Raw JSON</button>
+            </div>
+
+            <div class="tab-panels">
+                <div class="panel panel-simple active" id="panel-simple">
+                    <div id="path" class="path" aria-live="polite"></div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="title">Fields</div>
+                            <div class="actions">
+                                <button class="btn ghost sm" id="btn-add-field">+ Add field</button>
+                                <button class="btn ghost sm" id="btn-add-list">+ Add list</button>
+                                <button class="btn ghost sm" id="btn-add-object">+ Add section</button>
+                            </div>
+                        </div>
+                        <div id="fields" class="fields"></div>
+                    </div>
+
+                    <div class="toolbar">
+                        <button class="btn" id="btn-undo" title="Undo last change">Undo</button>
+                        <button class="btn" id="btn-redo" title="Redo last change">Redo</button>
+                        <div class="spacer"></div>
+                        <label class="toggle">
+                            <input type="checkbox" id="auto-validate" checked />
+                            <span>Check for mistakes</span>
+                        </label>
+                    </div>
+
+                    <div id="problems" class="problems" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="panel panel-advanced" id="panel-advanced">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="title">Raw JSON</div>
+                            <div class="actions">
+                                <button class="btn ghost sm" id="btn-pretty">Prettify</button>
+                                <button class="btn ghost sm" id="btn-compact">Compact</button>
+                            </div>
+                        </div>
+                        <textarea id="raw" class="raw" spellcheck="false" aria-label="Raw JSON editor"></textarea>
+                        <div class="toolbar">
+                            <button class="btn" id="btn-apply-raw">Apply to Simple View</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div>Made with ❤️ by Augy.</div>
+        <div class="kbd-help">
+            <span class="kbd">Ctrl</span> + <span class="kbd">S</span> Save &nbsp;•&nbsp; <span class="kbd">Ctrl</span>
+            + <span class="kbd">Z</span> Undo &nbsp;•&nbsp; <span class="kbd">Ctrl</span> + <span class="kbd">Y</span>
+            Redo
+        </div>
+    </footer>
 
     <script src="/script.js"></script>
 </body>
